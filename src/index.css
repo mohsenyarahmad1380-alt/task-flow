@@ -47,6 +47,29 @@
   }
 }
 
+/* Theme for JalaliMonthGrid (from @aliasadollahi/jalali-datepicker) using our tokens */
+.taskflow-calendar {
+  --jdp-bg: #ffffff;
+  --jdp-fg: #0f1e38;
+  --jdp-muted-fg: #7c8ea6;
+  --jdp-border: #e2ecf8;
+  --jdp-hover-bg: #eef4fb;
+  --jdp-selected-bg: #f0f5fc;
+  --jdp-selected-fg: #0f1e38;
+  --jdp-today-ring: #0c2b5e;
+  --jdp-today-bg: transparent;
+  --jdp-primary: #0c2b5e;
+  --jdp-primary-fg: #ffffff;
+  --jdp-off-fg: #e11d48;
+  --jdp-focus-ring: #1859a4;
+  --jdp-radius: 1rem;
+  --jdp-cell-radius: 1rem;
+  --jdp-grid-gap: 0.5rem;
+  --jdp-weekday-height: 2rem;
+  --jdp-weekday-font-size: 0.75rem;
+  --jdp-day-font-size: 0.75rem;
+}
+
 /* Custom scrollbar (matches prototype look) */
 .custom-scrollbar::-webkit-scrollbar {
   width: 5px;

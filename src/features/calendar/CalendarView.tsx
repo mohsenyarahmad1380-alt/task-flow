@@ -1,10 +1,17 @@
 import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react';
+import {
+  JalaliMonthGrid,
+  type BaseDayCell,
+  type DayClickInfo,
+} from '@aliasadollahi/jalali-datepicker';
+import '@aliasadollahi/jalali-datepicker/styles.css';
 
 import { useAppStore } from '@/store/useAppStore';
 import { getLogicalToday } from '@/lib/dates';
 import { cn, fa } from '@/lib/format';
-import { JALALI_MONTH_NAMES, jToDate, jalaliMonthLength } from '@/lib/jalali';
+import { JALALI_MONTH_NAMES, jToDate, toJalali } from '@/lib/jalali';
 import { Card } from '@/components/ui/Card';
+import type { Task } from '@/types';
 
 const WEEKDAYS = ['شنبه', '۱شنبه', '۲شنبه', '۳شنبه', '۴شنبه', '۵شنبه', 'جمعه'];
 
@@ -20,24 +27,14 @@ export function CalendarView() {
   const setSelectedDate = useAppStore((s) => s.setSelectedDate);
   const setView = useAppStore((s) => s.setView);
 
+  // Logical today (respects the boundary hour) drives the "today" marker
   const today = getLogicalToday(boundaryHour);
+  const todayJalali = toJalali(today);
+  const gridToday = { year: todayJalali.jy, month: todayJalali.jm, day: todayJalali.jd };
 
-  // Saturday = 0 offset of the first day of the Jalali month
-  const firstDayIso = jToDate(calYear, calMonth, 1);
-  const [fy, fm, fd] = firstDayIso.split('-').map(Number);
-  const startOffset = (new Date(fy, fm - 1, fd).getDay() + 1) % 7;
-  const daysCount = jalaliMonthLength(calYear, calMonth);
-
-  const cells: (number | null)[] = [
-    ...Array.from({ length: startOffset }, () => null),
-    ...Array.from({ length: daysCount }, (_, i) => i + 1),
-  ];
-  // Trailing empty cells so the last week is complete
-  const trailing = (7 - (cells.length % 7)) % 7;
-  cells.push(...Array.from({ length: trailing }, () => null));
-
-  const openDay = (dayIso: string) => {
-    setSelectedDate(dayIso);
+  const openDay = (info: DayClickInfo) => {
+    if (info.isOutside) return;
+    setSelectedDate(jToDate(info.date.year, info.date.month, info.date.day));
     setView('tasks');
   };
 
@@ -87,8 +84,8 @@ export function CalendarView() {
           </div>
         </div>
 
-        {/* Weekday titles */}
-        <div className="mb-2 grid grid-cols-7 gap-2 text-center text-xs font-semibold text-subtext">
+        {/* Weekday titles (the library header is hidden so labels match the design) */}
+        <div className="mx-auto mb-2 grid max-w-3xl grid-cols-7 gap-2 text-center text-xs font-semibold text-subtext">
           {WEEKDAYS.map((day, index) => (
             <div key={day} className={cn(index === 6 && 'text-rose-600')}>
               {day}
@@ -96,83 +93,92 @@ export function CalendarView() {
           ))}
         </div>
 
-        {/* Day cells */}
-        <div className="grid grid-cols-7 gap-2">
-          {cells.map((day, index) => {
-            if (day === null) {
-              return (
-                <div
-                  key={`empty-${index}`}
-                  className="h-24 rounded-2xl border border-transparent bg-softblue/30"
-                />
-              );
-            }
-
-            const dayIso = jToDate(calYear, calMonth, day);
-            const dayTasks = tasks.filter((t) => t.logical_date === dayIso);
-            const growthTasks = dayTasks.filter((t) => t.category === 'growth');
-            const dailyTasks = dayTasks.filter((t) => t.category === 'daily');
-            const growthDone = growthTasks.filter((t) => t.status === 'done').length;
-            const dailyDone = dailyTasks.filter((t) => t.status === 'done').length;
-            const isToday = dayIso === today;
-            const isSelected = dayIso === selectedDate;
-
-            return (
-              <button
-                key={dayIso}
-                type="button"
-                onClick={() => openDay(dayIso)}
-                aria-label={`${fa(day)} ${JALALI_MONTH_NAMES[calMonth]} — ${fa(dayTasks.length)} کار`}
-                className={cn(
-                  'flex h-24 cursor-pointer flex-col justify-between rounded-2xl border p-2.5 text-right transition',
-                  isSelected
-                    ? 'border-brand-500 bg-brand-50 shadow-sm ring-2 ring-brand-500/20'
-                    : isToday
-                      ? 'border-brand-800 bg-surface shadow-xs ring-1 ring-brand-800/40'
-                      : 'border-line bg-surface hover:bg-softblue/50',
-                )}
-              >
-                <div className="flex items-center justify-between">
-                  <span
-                    className={cn(
-                      'text-xs font-bold',
-                      isToday
-                        ? 'flex h-6 w-6 items-center justify-center rounded-full bg-brand-800 text-white'
-                        : 'text-bodytext',
-                    )}
-                  >
-                    {fa(day)}
-                  </span>
-                  {dayTasks.length > 0 && (
-                    <span className="text-[10px] font-medium text-subtext">
-                      {fa(dayTasks.length)} کار
-                    </span>
-                  )}
-                </div>
-
-                <div className="space-y-1">
-                  {growthTasks.length > 0 && (
-                    <div className="flex items-center justify-between rounded-md bg-brand-100 px-1.5 py-0.5 text-[10px] font-semibold text-brand-800">
-                      <span>کاری</span>
-                      <span>
-                        {fa(growthDone)}/{fa(growthTasks.length)}
-                      </span>
-                    </div>
-                  )}
-                  {dailyTasks.length > 0 && (
-                    <div className="flex items-center justify-between rounded-md bg-sky-100 px-1.5 py-0.5 text-[10px] font-semibold text-daily">
-                      <span>روزانه</span>
-                      <span>
-                        {fa(dailyDone)}/{fa(dailyTasks.length)}
-                      </span>
-                    </div>
-                  )}
-                </div>
-              </button>
-            );
-          })}
+        {/* Month grid from jalali-datepicker, themed through --jdp-* CSS variables */}
+        <div className="taskflow-calendar mx-auto max-w-3xl">
+          <JalaliMonthGrid
+            year={calYear}
+            month={calMonth}
+            weeks="auto"
+            showWeekdayHeader={false}
+            today={gridToday}
+            onDayClick={openDay}
+            renderDay={(cell) => (
+              <DayCell cell={cell} tasks={tasks} today={today} selectedDate={selectedDate} />
+            )}
+          />
         </div>
       </Card>
     </div>
+  );
+}
+
+interface DayCellProps {
+  cell: BaseDayCell;
+  tasks: Task[];
+  today: string;
+  selectedDate: string;
+}
+
+/** Custom content rendered inside each day cell of the library grid */
+function DayCell({ cell, tasks, today, selectedDate }: DayCellProps) {
+  if (cell.isOutside) return null;
+
+  const iso = jToDate(cell.date.year, cell.date.month, cell.date.day);
+  const dayTasks = tasks.filter((t) => t.logical_date === iso);
+  const growthTasks = dayTasks.filter((t) => t.category === 'growth');
+  const dailyTasks = dayTasks.filter((t) => t.category === 'daily');
+  const growthDone = growthTasks.filter((t) => t.status === 'done').length;
+  const dailyDone = dailyTasks.filter((t) => t.status === 'done').length;
+  const isToday = iso === today;
+  const isSelected = iso === selectedDate;
+
+  return (
+    <span
+      className={cn(
+        'flex h-full w-full flex-col justify-between rounded-2xl border p-2 text-right transition',
+        isSelected
+          ? 'border-brand-500 bg-brand-50 shadow-sm ring-2 ring-brand-500/20'
+          : isToday
+            ? 'border-brand-800 bg-surface shadow-xs ring-1 ring-brand-800/40'
+            : 'border-line bg-surface',
+      )}
+    >
+      <span className="flex items-center justify-between">
+        <span
+          className={cn(
+            'text-xs font-bold',
+            isToday
+              ? 'flex h-6 w-6 items-center justify-center rounded-full bg-brand-800 text-white'
+              : 'text-bodytext',
+          )}
+        >
+          {fa(cell.date.day)}
+        </span>
+        {dayTasks.length > 0 && (
+          <span className="text-[10px] font-medium text-subtext">
+            {fa(dayTasks.length)} کار
+          </span>
+        )}
+      </span>
+
+      <span className="space-y-1">
+        {growthTasks.length > 0 && (
+          <span className="flex items-center justify-between rounded-md bg-brand-100 px-1.5 py-0.5 text-[10px] font-semibold text-brand-800">
+            <span>کاری</span>
+            <span>
+              {fa(growthDone)}/{fa(growthTasks.length)}
+            </span>
+          </span>
+        )}
+        {dailyTasks.length > 0 && (
+          <span className="flex items-center justify-between rounded-md bg-sky-100 px-1.5 py-0.5 text-[10px] font-semibold text-daily">
+            <span>روزانه</span>
+            <span>
+              {fa(dailyDone)}/{fa(dailyTasks.length)}
+            </span>
+          </span>
+        )}
+      </span>
+    </span>
   );
 }

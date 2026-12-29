@@ -10,7 +10,7 @@ Persian RTL task/goal manager «مسیر من» (Task Flow). A React SPA with 5 
 - Tailwind CSS v4 via `@tailwindcss/vite`; design tokens in `src/index.css` under `@theme` (brand-50..950, canvas, surface, softblue, line, subtext, bodytext, growth, daily, alert)
 - Zustand 5 + `persist` middleware (key `taskflow_react_v1`, only tasks/goals/settings persisted, ui state is not)
 - react-hook-form + zod (+ `@hookform/resolvers`), Radix Dialog for modals
-- react-multi-date-picker (Persian calendar; import default `DatePicker` + named `DateObject`), react-chartjs-2 + chart.js, lucide-react icons, `@fontsource/vazirmatn` weights 400/500/600/700
+- react-multi-date-picker (Persian calendar; import default `DatePicker` + named `DateObject`), `@aliasadollahi/jalali-datepicker` (`JalaliMonthGrid` for the calendar view), react-chartjs-2 + chart.js, lucide-react icons, `@fontsource/vazirmatn` weights 400/500/600/700
 
 ## Structure
 - `index.html` — Vite entry (`lang="fa" dir="rtl"`), loads `/src/main.tsx`
@@ -22,7 +22,7 @@ Persian RTL task/goal manager «مسیر من» (Task Flow). A React SPA with 5 
 - `src/components/ui/` — Button, Card, Modal (Radix), Field/inputCls/FormError, PillTabs, IconButton, EmptyState
 - `src/features/layout/` — Sidebar (nav + today summary), Header (search, Jalali DatePicker, new task button)
 - `src/features/tasks/` — TasksView, MetricCards, OverdueBanner, TaskList, TaskItem, TaskModal
-- `src/features/calendar/CalendarView.tsx` — Jalali month grid, click a day to open it in tasks view
+- `src/features/calendar/CalendarView.tsx` — ready-made month grid `JalaliMonthGrid` from `@aliasadollahi/jalali-datepicker` (weeks="auto", `renderDay` custom cell, `onDayClick` opens the day in tasks view); themed via `--jdp-*` CSS vars in `.taskflow-calendar` (`src/index.css`)
 - `src/features/charts/` — ChartsView (weekly/monthly bar), DonutCard
 - `src/features/goals/` — GoalsView, GoalCard, GoalModal
 - `src/features/settings/SettingsView.tsx` — boundary hour select, reset sample data, clear data

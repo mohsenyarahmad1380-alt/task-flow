@@ -22,7 +22,7 @@ npm run typecheck
 - Tailwind CSS v4 (توکن‌های رنگ پروتوتایپ در `src/index.css` با `@theme`)
 - Zustand + persist روی `localStorage` (کلید `taskflow_react_v1`)
 - react-hook-form + zod برای فرم‌ها، Radix Dialog برای مودال
-- react-multi-date-picker (تقویم شمسی)، chart.js + react-chartjs-2 (نمودارها)، lucide-react (آیکون‌ها)، Vazirmatn از `@fontsource`
+- react-multi-date-picker (انتخاب تاریخ شمسی در هدر و فرم‌ها)، `@aliasadollahi/jalali-datepicker` (گرید تقویم ماهانه در ویو تقویم)، chart.js + react-chartjs-2 (نمودارها)، lucide-react (آیکون‌ها)، Vazirmatn از `@fontsource`
 
 ## ساختار
 
