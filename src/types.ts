@@ -48,6 +48,8 @@ export interface UiState {
   chartPeriod: ChartPeriod;
   calYear: number;
   calMonth: number;
+  taskModal: { open: boolean; editingId: string | null };
+  goalModalOpen: boolean;
 }
 
 /** Payload for creating or editing a task from the task modal */

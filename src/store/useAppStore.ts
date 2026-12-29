@@ -36,6 +36,11 @@ interface AppStore {
   prevCalendarMonth: () => void;
   nextCalendarMonth: () => void;
   goCalendarToday: () => void;
+  openNewTaskModal: () => void;
+  openEditTaskModal: (taskId: string) => void;
+  closeTaskModal: () => void;
+  openGoalModal: () => void;
+  closeGoalModal: () => void;
 
   // Task actions
   toggleTaskStatus: (taskId: string) => void;
@@ -75,6 +80,8 @@ export const useAppStore = create<AppStore>()(
         chartPeriod: 'weekly',
         calYear: initialJalali.jy,
         calMonth: initialJalali.jm,
+        taskModal: { open: false, editingId: null },
+        goalModalOpen: false,
       },
 
       // ---------- UI ----------
@@ -106,6 +113,19 @@ export const useAppStore = create<AppStore>()(
           const j = toJalali(today);
           return { ui: { ...s.ui, calYear: j.jy, calMonth: j.jm, selectedDate: today } };
         }),
+
+      openNewTaskModal: () =>
+        set((s) => ({ ui: { ...s.ui, taskModal: { open: true, editingId: null } } })),
+
+      openEditTaskModal: (taskId) =>
+        set((s) => ({ ui: { ...s.ui, taskModal: { open: true, editingId: taskId } } })),
+
+      closeTaskModal: () =>
+        set((s) => ({ ui: { ...s.ui, taskModal: { open: false, editingId: null } } })),
+
+      openGoalModal: () => set((s) => ({ ui: { ...s.ui, goalModalOpen: true } })),
+
+      closeGoalModal: () => set((s) => ({ ui: { ...s.ui, goalModalOpen: false } })),
 
       // ---------- Tasks ----------
       toggleTaskStatus: (taskId) =>

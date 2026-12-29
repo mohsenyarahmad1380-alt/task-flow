@@ -30,3 +30,14 @@ export function getTomorrowIso(isoDate: string): string {
   dateObj.setDate(dateObj.getDate() + 1);
   return toIso(dateObj);
 }
+
+/** Parses an ISO date (yyyy-mm-dd) into a local Date object (no UTC shift). */
+export function isoToLocalDate(isoDate: string): Date {
+  const [y, m, d] = isoDate.split('-').map(Number);
+  return new Date(y, m - 1, d);
+}
+
+/** Formats a local Date object as ISO date (yyyy-mm-dd). */
+export function localDateToIso(date: Date): string {
+  return toIso(date);
+}
