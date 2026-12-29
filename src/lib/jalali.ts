@@ -15,6 +15,20 @@ interface GregorianDate {
   gd: number;
 }
 
+/** Integer division truncated toward zero (same as jalaali-js `div`) */
+function div(a: number, b: number): number {
+  return ~~(a / b);
+}
+
+/** Remainder that works with negative numbers (same as jalaali-js `mod`) */
+function mod(a: number, b: number): number {
+  return a - ~~(a / b) * b;
+}
+
+/**
+ * Determines if the Jalali year is leap and the Gregorian date of Farvardin 1st.
+ * Faithful port of jalaali-js `jalCal` (the prototype's copy had wrong constants).
+ */
 function jalCal(jy: number): { leap: number; march: number } {
   const breaks = [
     -61, 9, 38, 199, 426, 686, 756, 818, 1111, 1181, 1210, 1635, 2060, 2097, 2192, 2262,
@@ -26,9 +40,9 @@ function jalCal(jy: number): { leap: number; march: number } {
   let jp = breaks[0];
   let jm: number;
   let jump = 0;
-  let leap: number;
   let n: number;
   let i: number;
+  let leap: number;
 
   if (jy < jp || jy >= breaks[bl - 1]) throw new Error('Invalid Jalali year');
 
@@ -36,67 +50,76 @@ function jalCal(jy: number): { leap: number; march: number } {
     jm = breaks[i];
     jump = jm - jp;
     if (jy < jm) break;
-    leapJ = leapJ + Math.floor(jump / 33) * 8 + Math.floor(((jump % 33) + 3) / 4);
+    leapJ = leapJ + div(jump, 33) * 8 + div(mod(jump, 33), 4);
     jp = jm;
   }
   n = jy - jp;
-  leapJ = leapJ + Math.floor(n / 33) * 8 + Math.floor(((n % 33) + 3) / 4);
-  if (jump % 33 === 4 && jump - n === 4) leapJ += 1;
-  const leapG = Math.floor(gy / 4) - Math.floor(((Math.floor(gy / 100) + 1) * 3) / 4) - 150;
+
+  leapJ = leapJ + div(n, 33) * 8 + div(mod(n, 33) + 3, 4);
+  if (mod(jump, 33) === 4 && jump - n === 4) leapJ += 1;
+
+  const leapG = div(gy, 4) - div((div(gy, 100) + 1) * 3, 4) - 150;
   const march = 20 + leapJ - leapG;
-  if (jump - n < 6) n = n - jump + Math.floor((jump + 4) / 33) * 33;
-  leap = (((n + 1) % 33) - 1) % 4;
+
+  if (jump - n < 6) n = n - jump + div(jump + 4, 33) * 33;
+  leap = mod(mod(n + 1, 33) - 1, 4);
   if (leap === -1) leap = 4;
+
   return { leap, march };
 }
 
+/** Gregorian date -> Julian Day Number */
 function g2d(gy: number, gm: number, gd: number): number {
   let d =
-    Math.floor(((gy + Math.floor((gm - 8) / 6) + 100100) * 1461) / 4) +
-    Math.floor((153 * ((gm + 9) % 12) + 2) / 5) +
+    div((gy + div(gm - 8, 6) + 100100) * 1461, 4) +
+    div(153 * mod(gm + 9, 12) + 2, 5) +
     gd -
     34840408;
-  d = d - Math.floor((Math.floor((gy + 100100 + Math.floor((gm - 8) / 6)) / 100) * 3) / 4) + 752;
+  d = d - div(div(gy + 100100 + div(gm - 8, 6), 100) * 3, 4) + 752;
   return d;
 }
 
-function d2g(d: number): GregorianDate {
-  const j = 4 * d + 139364 + Math.floor(((4 * d + 183187) / 146097) * 3) / 4 * 4 - 3908;
-  const i = Math.floor((j % 1461) / 4) * 5 + 308;
-  const gd = Math.floor((i % 153) / 5) + 1;
-  const gm = ((Math.floor(i / 153) + 2) % 12) + 1;
-  const gy = Math.floor(j / 1461) - 100100 + Math.floor((8 - gm) / 6);
+/** Julian Day Number -> Gregorian date */
+function d2g(jdn: number): GregorianDate {
+  let j = 4 * jdn + 139361631;
+  j = j + div(div(4 * jdn + 183187720, 146097) * 3, 4) * 4 - 3908;
+  const i = div(mod(j, 1461), 4) * 5 + 308;
+  const gd = div(mod(i, 153), 5) + 1;
+  const gm = mod(div(i, 153), 12) + 1;
+  const gy = div(j, 1461) - 100100 + div(8 - gm, 6);
   return { gy, gm, gd };
 }
 
+/** Jalali date -> Julian Day Number */
 function j2d(jy: number, jm: number, jd: number): number {
   const r = jalCal(jy);
-  return g2d(jy + 621, 3, r.march) + (jm - 1) * 31 - Math.floor(jm / 7) * (jm - 7) + jd - 1;
+  return g2d(jy + 621, 3, r.march) + (jm - 1) * 31 - div(jm, 7) * (jm - 7) + jd - 1;
 }
 
-function d2j(d: number): JalaliDate {
-  const g = d2g(d);
-  let jy = g.gy - 621;
-  let r = jalCal(jy);
-  let k = d - g2d(g.gy, 3, r.march);
+/** Julian Day Number -> Jalali date */
+function d2j(jdn: number): JalaliDate {
+  const gy = d2g(jdn).gy;
+  let jy = gy - 621;
+  const r = jalCal(jy);
+  const jdn1f = g2d(gy, 3, r.march);
   let jm: number;
   let jd: number;
+  let k = jdn - jdn1f;
 
   if (k >= 0) {
     if (k <= 185) {
-      jm = 1 + Math.floor(k / 31);
-      jd = (k % 31) + 1;
+      jm = 1 + div(k, 31);
+      jd = mod(k, 31) + 1;
       return { jy, jm, jd };
     }
     k -= 186;
   } else {
     jy -= 1;
-    r = jalCal(jy);
-    k += 179 + (r.leap === 1 ? 1 : 0);
+    k += 179;
     if (r.leap === 1) k += 1;
   }
-  jm = 7 + Math.floor(k / 30);
-  jd = (k % 30) + 1;
+  jm = 7 + div(k, 30);
+  jd = mod(k, 30) + 1;
   return { jy, jm, jd };
 }
 
