@@ -1,0 +1,1695 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>مسیر من — سامانه مدیریت هوشمند اهداف و فعالیت‌ها</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  
+  <!-- Vazirmatn Font CDN -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Vazirmatn', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#f0f5fc',
+              100: '#e1ecf8',
+              200: '#c5dcf2',
+              500: '#1859a4',
+              700: '#0e386e',
+              800: '#0c2b5e',
+              900: '#081d42',
+              950: '#040e21',
+            },
+            canvas: '#f3f6fc',
+            surface: '#ffffff',
+            softblue: '#eef4fb',
+            line: '#e2ecf8',
+            subtext: '#7c8ea6',
+            bodytext: '#0f1e38',
+            growth: '#0c2b5e',
+            daily: '#0284c7',
+            alert: '#e11d48',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Vazirmatn', sans-serif;
+      background-color: #e4ebf5;
+      color: #0f1e38;
+    }
+    input, select, textarea, button {
+      font-family: 'Vazirmatn', sans-serif;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #c5dcf2;
+      border-radius: 10px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #9abedc;
+    }
+  </style>
+</head>
+<body class="min-h-screen p-2 md:p-6 flex items-center justify-center">
+
+  <!-- Main App Shell Window -->
+  <div class="w-full max-w-[1540px] bg-canvas rounded-3xl shadow-2xl overflow-hidden flex flex-col md:flex-row border border-line min-h-[92vh]">
+
+    <!-- Sidebar (Deep Navy Blue Palette) -->
+    <aside class="w-full md:w-64 bg-brand-800 text-white flex flex-col justify-between p-6 shrink-0 relative select-none">
+      <div>
+        <!-- Profile / Brand Header -->
+        <div class="flex items-center gap-3.5 mb-9 pb-6 border-b border-white/10">
+          <div class="w-12 h-12 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center text-white shadow-inner font-bold text-lg">
+            <svg class="w-6 h-6 text-blue-200" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18m9-9H3m14.5-6.5L7.5 17.5m0-11L17.5 17.5"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="font-bold text-base tracking-tight text-white flex items-center gap-1.5">
+              مسیر من
+              <span class="text-[10px] bg-white/15 px-2 py-0.5 rounded-full text-blue-200 font-normal">پروتوتایپ</span>
+            </h1>
+            <p class="text-xs text-blue-200/70 mt-0.5">مدیریت رشد و فعالیت‌ها</p>
+          </div>
+        </div>
+
+        <!-- Navigation Links -->
+        <nav class="space-y-1.5 font-medium text-sm">
+          <button id="nav-btn-tasks" onclick="switchView('tasks')" class="w-full flex items-center gap-3 px-4 py-3 rounded-2xl transition duration-200 text-white bg-white/15 shadow-sm font-semibold">
+            <svg class="w-5 h-5 text-blue-200" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <rect width="7" height="9" x="3" y="3" rx="1.5"/><rect width="7" height="5" x="14" y="3" rx="1.5"/><rect width="7" height="9" x="14" y="12" rx="1.5"/><rect width="7" height="5" x="3" y="16" rx="1.5"/>
+            </svg>
+            <span>داشبورد فعالیت‌ها</span>
+          </button>
+          
+          <button id="nav-btn-calendar" onclick="switchView('calendar')" class="w-full flex items-center gap-3 px-4 py-3 rounded-2xl transition duration-200 text-blue-200/80 hover:bg-white/10 hover:text-white">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <rect width="18" height="18" x="3" y="4" rx="2.5"/><path stroke-linecap="round" d="M16 2v4M8 2v4M3 10h18"/>
+            </svg>
+            <span>تقویم شمسی</span>
+          </button>
+          
+          <button id="nav-btn-charts" onclick="switchView('charts')" class="w-full flex items-center gap-3 px-4 py-3 rounded-2xl transition duration-200 text-blue-200/80 hover:bg-white/10 hover:text-white">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 3v18h18"/><path stroke-linecap="round" stroke-linejoin="round" d="M18 17V9M13 17V5M8 17v-3"/>
+            </svg>
+            <span>گزارش و نمودارها</span>
+          </button>
+          
+          <button id="nav-btn-goals" onclick="switchView('goals')" class="w-full flex items-center gap-3 px-4 py-3 rounded-2xl transition duration-200 text-blue-200/80 hover:bg-white/10 hover:text-white">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>
+            </svg>
+            <span>اهداف کلیدی</span>
+          </button>
+          
+          <button id="nav-btn-settings" onclick="switchView('settings')" class="w-full flex items-center gap-3 px-4 py-3 rounded-2xl transition duration-200 text-blue-200/80 hover:bg-white/10 hover:text-white">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>
+            </svg>
+            <span>تنظیمات سیستم</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Quick Summary Card in Sidebar -->
+      <div class="bg-white/10 rounded-2xl p-4 border border-white/10 text-xs text-blue-100 space-y-2 mt-6">
+        <div class="flex items-center justify-between text-blue-200">
+          <span class="flex items-center gap-1.5 font-medium">
+            <svg class="w-4 h-4 text-emerald-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="m9 12 2 2 4-4"/></svg>
+            وضعیت امروز
+          </span>
+          <span id="sb-date-label" class="text-[11px] font-semibold text-white">...</span>
+        </div>
+        <p class="text-[11px] text-blue-200/80 leading-relaxed" id="sb-summary-txt">در حال پردازش داده‌ها...</p>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 flex flex-col overflow-hidden bg-canvas">
+      
+      <!-- Top Bar: Greeting, Live Search & New Task CTA -->
+      <header class="p-6 border-b border-line bg-surface/80 backdrop-blur-md flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl md:text-2xl font-bold text-bodytext flex items-center gap-2">
+            روزتون پر از پیشرفت و تمرکز
+          </h2>
+          <p class="text-xs text-subtext mt-1" id="header-full-date">در حال بارگذاری تاریخ...</p>
+        </div>
+
+        <div class="flex items-center gap-3 flex-wrap">
+          <!-- Search Input -->
+          <div class="relative flex-1 sm:w-64">
+            <input type="text" id="search-input" oninput="handleSearch(this.value)" placeholder="جستجوی سریع کارها..." class="w-full bg-softblue border border-line text-xs rounded-2xl py-2.5 pr-10 pl-3 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-surface transition">
+            <svg class="w-4 h-4 text-subtext absolute right-3.5 top-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="7"/><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.3-4.3"/>
+            </svg>
+          </div>
+
+          <!-- Quick Date Selector -->
+          <input type="date" id="top-date-picker" onchange="changeSelectedDate(this.value)" class="bg-softblue border border-line text-xs text-bodytext font-medium rounded-2xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-brand-500 cursor-pointer">
+
+          <!-- New Task Action Button -->
+          <button type="button" onclick="openNewTaskModal()" class="bg-brand-800 hover:bg-brand-700 text-white font-medium text-xs px-4 py-2.5 rounded-2xl shadow-md transition duration-200 flex items-center gap-2 active:scale-95 shrink-0 cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
+            </svg>
+            <span>کار جدید</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Dynamic Views Container (Scrollable) -->
+      <div class="flex-1 overflow-y-auto p-6 space-y-6 custom-scrollbar">
+
+        <!-- ================= VIEW 1: TASKS DASHBOARD ================= -->
+        <div id="view-tasks" class="space-y-6">
+
+          <!-- Top Metric Overview Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            
+            <!-- Card 1: Total Today's Tasks -->
+            <div class="bg-surface border border-line rounded-2xl p-4 shadow-sm flex items-center justify-between">
+              <div>
+                <p class="text-xs text-subtext font-medium">کل کارهای این روز</p>
+                <div class="flex items-baseline gap-2 mt-1">
+                  <span id="metric-total-tasks" class="text-2xl font-bold text-bodytext">۰</span>
+                  <span class="text-xs text-subtext">فعالیت ثبت‌شده</span>
+                </div>
+              </div>
+              <div class="w-12 h-12 rounded-2xl bg-softblue text-brand-800 flex items-center justify-center border border-line">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5.5L19 7.5V19a2 2 0 0 1-2 2z"/>
+                </svg>
+              </div>
+            </div>
+
+            <!-- Card 2: Growth Progress (Navy Accent Card) -->
+            <div class="bg-gradient-to-br from-brand-800 to-brand-700 text-white rounded-2xl p-4 shadow-md flex items-center justify-between">
+              <div>
+                <p class="text-xs text-blue-200 font-medium">پیشرفت کاری و رشد</p>
+                <div class="flex items-baseline gap-2 mt-1">
+                  <span id="metric-growth-pct" class="text-2xl font-bold text-white">—</span>
+                  <span id="metric-growth-ratio" class="text-xs text-blue-200">۰ از ۰</span>
+                </div>
+              </div>
+              <div class="w-12 h-12 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center text-white">
+                <svg class="w-6 h-6 text-blue-200" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
+                </svg>
+              </div>
+            </div>
+
+            <!-- Card 3: Daily Habits Progress -->
+            <div class="bg-surface border border-line rounded-2xl p-4 shadow-sm flex items-center justify-between">
+              <div>
+                <p class="text-xs text-subtext font-medium">پیشرفت کارهای روزمره</p>
+                <div class="flex items-baseline gap-2 mt-1">
+                  <span id="metric-daily-pct" class="text-2xl font-bold text-daily">—</span>
+                  <span id="metric-daily-ratio" class="text-xs text-subtext">۰ از ۰</span>
+                </div>
+              </div>
+              <div class="w-12 h-12 rounded-2xl bg-sky-50 text-daily flex items-center justify-center border border-sky-100">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="m8.5 12 2.5 2.5 4.5-4.5"/>
+                </svg>
+              </div>
+            </div>
+
+            <!-- Card 4: Overdue / Past Incomplete Tasks -->
+            <div class="bg-surface border border-line rounded-2xl p-4 shadow-sm flex items-center justify-between">
+              <div>
+                <p class="text-xs text-subtext font-medium">عقب‌افتاده از روزهای قبل</p>
+                <div class="flex items-baseline gap-2 mt-1">
+                  <span id="metric-overdue-count" class="text-2xl font-bold text-alert">۰</span>
+                  <span class="text-xs text-subtext">نیازمند تعیین‌تکلیف</span>
+                </div>
+              </div>
+              <div class="w-12 h-12 rounded-2xl bg-rose-50 text-alert flex items-center justify-center border border-rose-100">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 3M12 3v1m0 16v1"/>
+                </svg>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Overdue Banner (Only appears if pending tasks exist before logical today) -->
+          <div id="overdue-banner" class="hidden bg-rose-50 border border-rose-200 rounded-2xl p-4 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-alert text-white flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z"/></svg>
+                </div>
+                <div>
+                  <h4 class="text-sm font-bold text-rose-950 flex items-center gap-2">
+                    <span id="overdue-count-badge">۰</span> کار عقب‌افتاده از روزهای گذشته باقی مانده است
+                  </h4>
+                  <p class="text-xs text-rose-800/80 mt-0.5">هیچ کاری خودبه‌خود منتقل نمی‌شود. مایلید کارهای معوقه را به امروز انتقال دهید یا نادیده بگیرید؟</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 self-end sm:self-center shrink-0">
+                <button onclick="moveAllOverdueToToday()" class="bg-alert hover:bg-rose-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl transition duration-150 shadow-sm flex items-center gap-1.5 cursor-pointer">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"/></svg>
+                  <span>انتقال همه به امروز</span>
+                </button>
+                <button onclick="ignoreAllOverdue()" class="bg-white hover:bg-rose-100 text-rose-900 border border-rose-200 text-xs font-medium px-3.5 py-2 rounded-xl transition duration-150 cursor-pointer">
+                  نادیده‌گرفتن
+                </button>
+              </div>
+            </div>
+            
+            <!-- Collapsible individual overdue list -->
+            <div id="overdue-list-container" class="mt-3 pt-3 border-t border-rose-200/70 space-y-2"></div>
+          </div>
+
+          <!-- Main Tasks Container: Filter Tabs & Task List -->
+          <div class="bg-surface rounded-2xl border border-line p-5 shadow-sm space-y-4">
+            
+            <!-- Subheader: Active Date, Category Filter Pills -->
+            <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-3 border-b border-line">
+              <div class="flex items-center gap-2">
+                <div class="w-3 h-3 rounded-full bg-brand-800"></div>
+                <h3 class="font-bold text-base text-bodytext" id="task-list-title">کارهای تاریخ انتخابی</h3>
+                <span id="task-count-pill" class="text-xs bg-softblue text-brand-800 px-2.5 py-0.5 rounded-full font-semibold border border-line">۰ کار</span>
+              </div>
+
+              <!-- Filter Pills -->
+              <div class="flex items-center gap-1.5 bg-softblue p-1 rounded-2xl border border-line text-xs font-medium">
+                <button id="filter-all" onclick="setTaskCategoryFilter('all')" class="px-3 py-1.5 rounded-xl transition text-white bg-brand-800 font-semibold shadow-xs">همه</button>
+                <button id="filter-growth" onclick="setTaskCategoryFilter('growth')" class="px-3 py-1.5 rounded-xl transition text-subtext hover:text-bodytext">کاری و رشد</button>
+                <button id="filter-daily" onclick="setTaskCategoryFilter('daily')" class="px-3 py-1.5 rounded-xl transition text-subtext hover:text-bodytext">کارهای روزانه</button>
+              </div>
+            </div>
+
+            <!-- Task List Container -->
+            <div id="tasks-container" class="space-y-2.5 min-h-[160px]">
+              <!-- Injected by JavaScript -->
+            </div>
+          </div>
+
+        </div>
+
+
+        <!-- ================= VIEW 2: JALALI CALENDAR ================= -->
+        <div id="view-calendar" class="hidden space-y-6">
+          <div class="bg-surface rounded-2xl border border-line p-6 shadow-sm">
+            <!-- Calendar Month Header -->
+            <div class="flex items-center justify-between mb-6 pb-4 border-b border-line">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-2xl bg-softblue text-brand-800 flex items-center justify-center border border-line">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2.5"/><path stroke-linecap="round" d="M16 2v4M8 2v4M3 10h18"/></svg>
+                </div>
+                <div>
+                  <h3 id="cal-month-title" class="font-bold text-lg text-bodytext">...</h3>
+                  <p class="text-xs text-subtext">برای مشاهده و ثبت کارهای هر روز، روی خانه آن روز کلیک کنید.</p>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <button onclick="calPrevMonth()" class="p-2.5 rounded-xl border border-line hover:bg-softblue text-bodytext transition cursor-pointer">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5"/></svg>
+                </button>
+                <button onclick="calGoToday()" class="px-3.5 py-2 rounded-xl bg-softblue hover:bg-brand-50 border border-line text-xs font-semibold text-brand-800 transition cursor-pointer">امروز</button>
+                <button onclick="calNextMonth()" class="p-2.5 rounded-xl border border-line hover:bg-softblue text-bodytext transition cursor-pointer">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Weekday Titles Grid -->
+            <div class="grid grid-cols-7 gap-2 mb-2 text-center text-xs font-semibold text-subtext">
+              <div>شنبه</div>
+              <div>۱شنبه</div>
+              <div>۲شنبه</div>
+              <div>۳شنبه</div>
+              <div>۴شنبه</div>
+              <div>۵شنبه</div>
+              <div class="text-rose-600">جمعه</div>
+            </div>
+
+            <!-- Calendar Days Grid -->
+            <div id="cal-grid" class="grid grid-cols-7 gap-2">
+              <!-- Rendered via JS -->
+            </div>
+          </div>
+        </div>
+
+
+        <!-- ================= VIEW 3: CHARTS & REPORTS ================= -->
+        <div id="view-charts" class="hidden space-y-6">
+          
+          <!-- Period Toggle -->
+          <div class="flex items-center justify-between bg-surface rounded-2xl border border-line p-4 shadow-sm">
+            <div>
+              <h3 class="font-bold text-base text-bodytext">تحلیل آماری و نمودارهای پیشرفت</h3>
+              <p class="text-xs text-subtext">نمودارهای میله‌ای به‌همراه دونات‌های تفکیکی کارهای رشد و روزمره</p>
+            </div>
+            <div class="flex items-center gap-1.5 bg-softblue p-1 rounded-2xl border border-line text-xs font-medium">
+              <button id="chart-tab-weekly" onclick="setChartPeriod('weekly')" class="px-4 py-2 rounded-xl transition text-white bg-brand-800 font-semibold shadow-xs">هفتگی (۷ روز گذشته)</button>
+              <button id="chart-tab-monthly" onclick="setChartPeriod('monthly')" class="px-4 py-2 rounded-xl transition text-subtext hover:text-bodytext">ماهانه (۳۰ روز اخیر)</button>
+            </div>
+          </div>
+
+          <!-- Chart Section: Bar Chart + Donut Summary -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            
+            <!-- Main Bar Chart -->
+            <div class="lg:col-span-2 bg-surface rounded-2xl border border-line p-5 shadow-sm flex flex-col justify-between">
+              <div class="flex items-center justify-between mb-4">
+                <h4 id="chart-main-title" class="font-bold text-sm text-bodytext">روند پیشرفت روزانه</h4>
+                <div class="flex items-center gap-3 text-xs text-subtext">
+                  <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-md bg-brand-800 inline-block"></span> کاری</span>
+                  <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-md bg-daily inline-block"></span> روزانه</span>
+                </div>
+              </div>
+              <div class="w-full h-72">
+                <canvas id="mainBarChart"></canvas>
+              </div>
+            </div>
+
+            <!-- Donut Charts & Category Breakdown -->
+            <div class="bg-surface rounded-2xl border border-line p-5 shadow-sm space-y-5 flex flex-col justify-between">
+              <h4 class="font-bold text-sm text-bodytext border-b border-line pb-3">تفکیک کل دوره</h4>
+              
+              <!-- Growth Category Donut -->
+              <div class="flex items-center gap-4 bg-softblue/60 p-3.5 rounded-2xl border border-line">
+                <div class="w-24 h-24 relative shrink-0">
+                  <canvas id="donutGrowthChart"></canvas>
+                  <div id="donut-growth-center-text" class="absolute inset-0 flex items-center justify-center font-bold text-xs text-brand-800">۰٪</div>
+                </div>
+                <div class="flex-1">
+                  <div class="flex items-center gap-1.5 text-xs font-bold text-brand-800">
+                    <svg class="w-4 h-4 text-brand-800" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+                    <span>کارهای رشد و کاری</span>
+                  </div>
+                  <p id="donut-growth-ratio" class="text-xs text-subtext mt-1">۰ از ۰ کار انجام شده</p>
+                  <p class="text-[11px] text-brand-700/80 mt-1 font-medium" id="donut-growth-comment">درصد موفقیت تجمیعی</p>
+                </div>
+              </div>
+
+              <!-- Daily Category Donut -->
+              <div class="flex items-center gap-4 bg-softblue/60 p-3.5 rounded-2xl border border-line">
+                <div class="w-24 h-24 relative shrink-0">
+                  <canvas id="donutDailyChart"></canvas>
+                  <div id="donut-daily-center-text" class="absolute inset-0 flex items-center justify-center font-bold text-xs text-daily">۰٪</div>
+                </div>
+                <div class="flex-1">
+                  <div class="flex items-center gap-1.5 text-xs font-bold text-daily">
+                    <svg class="w-4 h-4 text-daily" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="m8.5 12 2.5 2.5 4.5-4.5"/></svg>
+                    <span>کارهای روزمره و عادات</span>
+                  </div>
+                  <p id="donut-daily-ratio" class="text-xs text-subtext mt-1">۰ از ۰ کار انجام شده</p>
+                  <p class="text-[11px] text-daily/80 mt-1 font-medium" id="donut-daily-comment">درصد موفقیت تجمیعی</p>
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+        </div>
+
+
+        <!-- ================= VIEW 4: GOALS MANAGEMENT ================= -->
+        <div id="view-goals" class="hidden space-y-6">
+          <div class="bg-surface rounded-2xl border border-line p-6 shadow-sm space-y-6">
+            <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b border-line">
+              <div>
+                <h3 class="font-bold text-lg text-bodytext">اهداف کلیدی (بلندمدت و کوتاه‌مدت)</h3>
+                <p class="text-xs text-subtext">تسک‌های خود را به این اهداف متصل کنید. آرشیو هدف تسک‌های متصل را حذف نمی‌کند.</p>
+              </div>
+              <button onclick="openNewGoalModal()" class="bg-brand-800 hover:bg-brand-700 text-white font-medium text-xs px-4 py-2.5 rounded-2xl shadow-sm transition flex items-center gap-2 cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+                <span>هدف جدید</span>
+              </button>
+            </div>
+
+            <!-- Active Goals List -->
+            <div id="goals-list-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <!-- Rendered via JS -->
+            </div>
+          </div>
+        </div>
+
+
+        <!-- ================= VIEW 5: SETTINGS ================= -->
+        <div id="view-settings" class="hidden space-y-6">
+          <div class="bg-surface rounded-2xl border border-line p-6 shadow-sm max-w-2xl mx-auto space-y-6">
+            <div class="pb-4 border-b border-line">
+              <h3 class="font-bold text-lg text-bodytext">تنظیمات سیستم</h3>
+              <p class="text-xs text-subtext">پیکربندی مرز ساعت پایان روز و پشتیبان‌گیری از داده‌ها</p>
+            </div>
+
+            <div class="space-y-4">
+              <div>
+                <label class="block text-xs font-semibold text-bodytext mb-1">ساعت پایان روز منطقی (Logical Day Boundary)</label>
+                <p class="text-xs text-subtext mb-2">تعیین می‌کند روز جدید از چه ساعتی از بامداد آغاز شود (برای شب‌زنده‌داران).</p>
+                <select id="setting-boundary-hour" onchange="updateBoundaryHour(this.value)" class="w-full bg-softblue border border-line text-xs rounded-xl p-3 text-bodytext focus:outline-none focus:ring-2 focus:ring-brand-500">
+                  <option value="0">ساعت ۱۲:۰۰ نیمه‌شب (رسمی)</option>
+                  <option value="2">ساعت ۲:۰۰ بامداد</option>
+                  <option value="3">ساعت ۳:۰۰ بامداد</option>
+                  <option value="4" selected>ساعت ۴:۰۰ بامداد (پیش‌فرض هوشمند)</option>
+                  <option value="5">ساعت ۵:۰۰ بامداد</option>
+                </select>
+              </div>
+
+              <div class="pt-4 border-t border-line space-y-3">
+                <h4 class="text-xs font-bold text-bodytext">مدیریت داده‌های دیتابیس لوکال (localStorage)</h4>
+                <div class="flex items-center gap-3">
+                  <button onclick="resetToSampleData()" class="bg-softblue hover:bg-brand-50 text-brand-800 border border-line text-xs font-semibold px-4 py-2.5 rounded-xl transition cursor-pointer">
+                    بازنشانی به داده‌های نمونه غنی
+                  </button>
+                  <button onclick="clearAllData()" class="bg-rose-50 hover:bg-rose-100 text-alert border border-rose-200 text-xs font-semibold px-4 py-2.5 rounded-xl transition cursor-pointer">
+                    پاک‌سازی کل اطلاعات
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+
+  </div>
+
+  <!-- ================= MODAL: ADD / EDIT TASK ================= -->
+  <div id="modal-task" style="display: none;" class="fixed inset-0 bg-black/50 backdrop-blur-sm items-center justify-center p-4 z-50">
+    <div class="bg-surface border border-line w-full max-w-lg rounded-3xl p-6 shadow-2xl space-y-4 animate-in fade-in duration-200" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between pb-3 border-b border-line">
+        <h3 id="modal-task-title" class="font-bold text-base text-bodytext">تعریف فعالیت جدید</h3>
+        <button onclick="closeTaskModal()" class="text-subtext hover:text-bodytext p-1 rounded-lg cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <input type="hidden" id="task-edit-id">
+
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-semibold text-bodytext mb-1">عنوان کار *</label>
+          <input type="text" id="task-input-title" placeholder="مثال: پیاده‌سازی کامپوننت مودال و اعتبارسنجی فرم" class="w-full bg-softblue border border-line rounded-xl p-3 text-xs focus:outline-none focus:ring-2 focus:ring-brand-500">
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-bodytext mb-1">دسته‌بندی فعالیت *</label>
+            <select id="task-input-category" class="w-full bg-softblue border border-line rounded-xl p-3 text-xs focus:outline-none focus:ring-2 focus:ring-brand-500">
+              <option value="growth">کاری و پیشرفت (Growth)</option>
+              <option value="daily">کارهای روزمره (Daily)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block font-semibold text-bodytext mb-1">اتصال به هدف کلیدی (اختیاری)</label>
+            <select id="task-input-goal" class="w-full bg-softblue border border-line rounded-xl p-3 text-xs focus:outline-none focus:ring-2 focus:ring-brand-500">
+              <option value="">بدون هدف (مستقل)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-bodytext mb-1">تاریخ انجام (Logical Date) *</label>
+            <input type="date" id="task-input-date" class="w-full bg-softblue border border-line rounded-xl p-3 text-xs focus:outline-none focus:ring-2 focus:ring-brand-500">
+          </div>
+
+          <div>
+            <label class="block font-semibold text-bodytext mb-1">مهلت قطعی / سررسید (اختیاری)</label>
+            <input type="date" id="task-input-due" class="w-full bg-softblue border border-line rounded-xl p-3 text-xs focus:outline-none focus:ring-2 focus:ring-brand-500">
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-semibold text-bodytext mb-1">یادداشت و جزئیات (اختیاری)</label>
+          <textarea id="task-input-note" rows="3" placeholder="توضیحات تکمیلی یا چک‌لیست جزئی..." class="w-full bg-softblue border border-line rounded-xl p-3 text-xs focus:outline-none focus:ring-2 focus:ring-brand-500"></textarea>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-3 border-t border-line">
+        <button onclick="closeTaskModal()" class="px-4 py-2.5 rounded-xl border border-line text-xs font-medium text-subtext hover:bg-softblue transition cursor-pointer">انصراف</button>
+        <button onclick="saveTaskModal()" class="px-5 py-2.5 rounded-xl bg-brand-800 hover:bg-brand-700 text-white text-xs font-semibold shadow-md transition cursor-pointer">ذخیره کار</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: ADD GOAL ================= -->
+  <div id="modal-goal" style="display: none;" class="fixed inset-0 bg-black/50 backdrop-blur-sm items-center justify-center p-4 z-50">
+    <div class="bg-surface border border-line w-full max-w-md rounded-3xl p-6 shadow-2xl space-y-4" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between pb-3 border-b border-line">
+        <h3 class="font-bold text-base text-bodytext">تعریف هدف کلیدی جدید</h3>
+        <button onclick="closeGoalModal()" class="text-subtext hover:text-bodytext p-1 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-semibold text-bodytext mb-1">عنوان هدف *</label>
+          <input type="text" id="goal-input-title" placeholder="مثال: تسلط بر معماری React و Next.js" class="w-full bg-softblue border border-line rounded-xl p-3 text-xs focus:outline-none focus:ring-2 focus:ring-brand-500">
+        </div>
+
+        <div>
+          <label class="block font-semibold text-bodytext mb-1">نوع هدف *</label>
+          <select id="goal-input-type" class="w-full bg-softblue border border-line rounded-xl p-3 text-xs focus:outline-none focus:ring-2 focus:ring-brand-500">
+            <option value="long_term">هدف بلندمدت (چند ماهه / سالانه)</option>
+            <option value="short_term">هدف کوتاه‌مدت (ماه جاری / فصلی)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-3 border-t border-line">
+        <button onclick="closeGoalModal()" class="px-4 py-2.5 rounded-xl border border-line text-xs font-medium text-subtext hover:bg-softblue transition cursor-pointer">انصراف</button>
+        <button onclick="saveGoalModal()" class="px-5 py-2.5 rounded-xl bg-brand-800 hover:bg-brand-700 text-white text-xs font-semibold shadow-md transition cursor-pointer">ایجاد هدف</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ================= JAVASCRIPT: LOGIC & ENHANCED MOCK DATA ================= -->
+  <script>
+    /* ========================================================
+       1. JALALI CONVERSION ALGORITHMS & DATE FORMATTING
+       ======================================================== */
+    function jalCal(jy) {
+      const breaks = [-61, 9, 38, 199, 426, 686, 756, 818, 1111, 1181, 1210, 1635, 2060, 2097, 2192, 2262, 2324, 2394, 2456, 3178];
+      let bl = breaks.length, gy = jy + 621, leapJ = -14, jp = breaks[0], jm, jump, leap, n, i;
+      if (jy < jp || jy >= breaks[bl - 1]) throw new Error('Invalid Jalali year');
+      for (i = 1; i < bl; i += 1) {
+        jm = breaks[i]; jump = jm - jp;
+        if (jy < jm) break;
+        leapJ = leapJ + Math.floor(jump / 33) * 8 + Math.floor(((jump % 33) + 3) / 4);
+        jp = jm;
+      }
+      n = jy - jp;
+      leapJ = leapJ + Math.floor(n / 33) * 8 + Math.floor(((n % 33) + 3) / 4);
+      if ((jump % 33) === 4 && jump - n === 4) leapJ += 1;
+      let leapG = Math.floor(gy / 4) - Math.floor((Math.floor(gy / 100) + 1) * 3 / 4) - 150;
+      let march = 20 + leapJ - leapG;
+      if (jump - n < 6) n = n - jump + Math.floor((jump + 4) / 33) * 33;
+      leap = (((n + 1) % 33) - 1) % 4;
+      if (leap === -1) leap = 4;
+      return { leap: leap, march: march };
+    }
+
+    function g2d(gy, gm, gd) {
+      let d = Math.floor((gy + Math.floor((gm - 8) / 6) + 100100) * 1461 / 4)
+            + Math.floor((153 * ((gm + 9) % 12) + 2) / 5)
+            + gd - 34840408;
+      d = d - Math.floor(Math.floor((gy + 100100 + Math.floor((gm - 8) / 6)) / 100) * 3 / 4) + 752;
+      return d;
+    }
+
+    function d2g(d) {
+      let j = 4 * d + 139364 + Math.floor((4 * d + 183187) / 146097) * 3 / 4 * 4 - 3908;
+      let i = Math.floor((j % 1461) / 4) * 5 + 308;
+      let gd = Math.floor((i % 153) / 5) + 1;
+      let gm = ((Math.floor(i / 153) + 2) % 12) + 1;
+      let gy = Math.floor(j / 1461) - 100100 + Math.floor((8 - gm) / 6);
+      return { gy, gm, gd };
+    }
+
+    function j2d(jy, jm, jd) {
+      let r = jalCal(jy);
+      return g2d(jy + 621, 3, r.march) + (jm - 1) * 31 - Math.floor(jm / 7) * (jm - 7) + jd - 1;
+    }
+
+    function d2j(d) {
+      let g = d2g(d);
+      let jy = g.gy - 621;
+      let r = jalCal(jy);
+      let k = d - g2d(g.gy, 3, r.march);
+      let jm, jd;
+      if (k >= 0) {
+        if (k <= 185) {
+          jm = 1 + Math.floor(k / 31);
+          jd = (k % 31) + 1;
+          return { jy, jm, jd };
+        } else {
+          k -= 186;
+        }
+      } else {
+        jy -= 1;
+        r = jalCal(jy);
+        k += 179 + (r.leap === 1 ? 1 : 0);
+        if (r.leap === 1) k += 1;
+      }
+      jm = 7 + Math.floor(k / 30);
+      jd = (k % 30) + 1;
+      return { jy, jm, jd };
+    }
+
+    function toJalali(isoString) {
+      if (!isoString) return { jy: 1403, jm: 1, jd: 1 };
+      const [y, m, d] = isoString.split('-').map(Number);
+      const jd = g2d(y, m, d);
+      return d2j(jd);
+    }
+
+    function jToDate(jy, jm, jd) {
+      const d = j2d(jy, jm, jd);
+      const g = d2g(d);
+      const mm = String(g.gm).padStart(2, '0');
+      const dd = String(g.gd).padStart(2, '0');
+      return `${g.gy}-${mm}-${dd}`;
+    }
+
+    function jalaliMonthLength(jy, jm) {
+      if (jm <= 6) return 31;
+      if (jm <= 11) return 30;
+      return jalCal(jy).leap === 1 ? 30 : 29;
+    }
+
+    const JALALI_MONTH_NAMES = [
+      '', 'فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور',
+      'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'
+    ];
+
+    const PERSIAN_WEEKDAYS = ['یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنج‌شنبه', 'جمعه', 'شنبه'];
+
+    function getPersianWeekday(isoString) {
+      if (!isoString) return '';
+      const [y, m, d] = isoString.split('-').map(Number);
+      const dateObj = new Date(y, m - 1, d);
+      return PERSIAN_WEEKDAYS[dateObj.getDay()];
+    }
+
+    function formatJalaliReadable(isoString) {
+      if (!isoString) return '';
+      const j = toJalali(isoString);
+      return `${j.jd} ${JALALI_MONTH_NAMES[j.jm]} ${j.jy}`;
+    }
+
+    function formatFullJalaliWithWeekday(isoString) {
+      if (!isoString) return '';
+      const weekday = getPersianWeekday(isoString);
+      const j = toJalali(isoString);
+      return `${weekday}، ${j.jd} ${JALALI_MONTH_NAMES[j.jm]} ${j.jy}`;
+    }
+
+    /* ========================================================
+       2. SVG ICONS
+       ======================================================== */
+    const Icons = {
+      growth: `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>`,
+      daily: `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="m8.5 12 2.5 2.5 4.5-4.5"/></svg>`,
+      goal: `<svg class="w-3.5 h-3.5 text-brand-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>`,
+      calendar: `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2.5"/><path stroke-linecap="round" d="M16 2v4M8 2v4M3 10h18"/></svg>`,
+      edit: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0 1 15.75 21H5.25A2.25 2.25 0 0 1 3 18.75V8.25A2.25 2.25 0 0 1 5.25 6H10"/></svg>`,
+      move: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3"/></svg>`,
+      trash: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0"/></svg>`,
+      check: `<svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"/></svg>`,
+      archive: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m20.25 7.5-.625 10.632a2.25 2.25 0 0 1-2.247 2.118H6.622a2.25 2.25 0 0 1-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125Z"/></svg>`
+    };
+
+    /* ========================================================
+       3. STATE MANAGEMENT & DYNAMIC RICH MOCK DATA
+       ======================================================== */
+    const STORAGE_KEY = 'taskflow_v2';
+
+    let state = {
+      tasks: [],
+      goals: [],
+      settings: {
+        boundaryHour: 4
+      },
+      ui: {
+        currentView: 'tasks',
+        selectedDate: null,
+        taskFilter: 'all',
+        searchQuery: '',
+        chartPeriod: 'weekly',
+        calYear: null,
+        calMonth: null,
+      }
+    };
+
+    function getRelativeIso(dayOffset) {
+      const now = new Date();
+      const boundary = (state.settings && state.settings.boundaryHour) || 4;
+      if (now.getHours() < boundary) {
+        now.setDate(now.getDate() - 1);
+      }
+      now.setDate(now.getDate() + dayOffset);
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function getLogicalToday() {
+      return getRelativeIso(0);
+    }
+
+    function generateRichMockData() {
+      state.goals = [
+        { id: 'g1', title: 'تسلط عمیق بر معماری React و TypeScript', type: 'long_term', status: 'active', created_at: Date.now() - 30 * 86400000 },
+        { id: 'g2', title: 'ورزش و روتین سلامتی روزانه', type: 'short_term', status: 'active', created_at: Date.now() - 20 * 86400000 },
+        { id: 'g3', title: 'مطالعه کتاب‌های مهندسی نرم‌افزار', type: 'long_term', status: 'active', created_at: Date.now() - 15 * 86400000 }
+      ];
+
+      const tasks = [];
+      let idCounter = 1;
+
+      // 1. TODAY'S TASKS (T-0)
+      const t0 = getRelativeIso(0);
+      tasks.push(
+        { id: 't' + (idCounter++), title: 'طراحی سیستم فرم و اعتبارسنجی با Zod و React Hook Form', category: 'growth', goal_id: 'g1', status: 'done', note: 'تست یکپارچگی ارورها و وضعیت‌های اعتبارسنجی', logical_date: t0, due_date: t0, ignored: false, created_at: Date.now() - 3600000, move_count: 0 },
+        { id: 't' + (idCounter++), title: 'بررسی و پیاده‌سازی Custom Hook برای تقویم جلالی', category: 'growth', goal_id: 'g1', status: 'pending', note: 'محاسبه سال‌های کبیسه و جابجایی ماه‌ها', logical_date: t0, due_date: null, ignored: false, created_at: Date.now() - 2000000, move_count: 0 },
+        { id: 't' + (idCounter++), title: '۴۵ دقیقه ورزش هوازی و تمرینات کششی', category: 'daily', goal_id: 'g2', status: 'done', note: 'همراه با پادکست فرانت‌اند', logical_date: t0, due_date: null, ignored: false, created_at: Date.now() - 4000000, move_count: 0 },
+        { id: 't' + (idCounter++), title: 'مطالعه ۳۰ صفحه از کتاب Clean Architecture', category: 'daily', goal_id: 'g3', status: 'pending', note: 'فصل ۳: اصول طراحی لایه‌های دامین', logical_date: t0, due_date: null, ignored: false, created_at: Date.now() - 1000000, move_count: 0 }
+      );
+
+      // 2. YESTERDAY'S OVERDUE & COMPLETED TASKS (T-1)
+      const t1 = getRelativeIso(-1);
+      tasks.push(
+        { id: 't' + (idCounter++), title: 'حل ۲ مسئله الگوریتمی لیت‌کد (مبحث گراف و DFS)', category: 'growth', goal_id: 'g1', status: 'pending', note: 'مسئله Number of Islands', logical_date: t1, due_date: t1, ignored: false, created_at: Date.now() - 86400000, move_count: 0 },
+        { id: 't' + (idCounter++), title: 'بازبینی و مستندسازی API تسک‌ها', category: 'growth', goal_id: 'g1', status: 'done', note: 'تعریف تایپ‌های ورودی و خروجی در Swagger', logical_date: t1, due_date: null, ignored: false, created_at: Date.now() - 90000000, move_count: 0 },
+        { id: 't' + (idCounter++), title: 'مرور هفتگی اهداف و بک‌آپ دیتابیس', category: 'daily', goal_id: null, status: 'done', note: '', logical_date: t1, due_date: null, ignored: false, created_at: Date.now() - 95000000, move_count: 0 }
+      );
+
+      // 3. PAST HISTORICAL DATA (T-2 to T-14 for Charts & Calendar)
+      const mockTitlesGrowth = [
+        'ریفکتور کامپوننت‌های UI با Tailwind CSS',
+        'پیاده‌سازی تست واحد با Vitest و React Testing Library',
+        'کانفیگ ابزار Bundler و بهینه‌سازی Chunks در Vite',
+        'بررسی قابلیت‌های جدید React 19 و Actions',
+        'طراحی دیتابیس و مدل‌سازی روابط Relational',
+        'بهینه‌سازی پرفورمنس رندرینگ با useMemo و useCallback',
+        'پیکربندی ESLint و Prettier برای تیم'
+      ];
+
+      const mockTitlesDaily = [
+        'نوشتن گزارش روزانه و ثبت تسک‌های فردا',
+        '۲۰ دقیقه مدیتیشن و تمرکز صبحگاهی',
+        'پیاده‌روی و نوشیدن ۲ لیتر آب',
+        'مرور کلمات تخصصی زبان انگلیسی',
+        'مرتب‌سازی و پاکسازی دسکتاپ و بوکمارک‌ها'
+      ];
+
+      for (let i = 2; i <= 14; i++) {
+        const iso = getRelativeIso(-i);
+        // Growth task
+        tasks.push({
+          id: 't' + (idCounter++),
+          title: mockTitlesGrowth[i % mockTitlesGrowth.length],
+          category: 'growth',
+          goal_id: 'g1',
+          status: (i % 3 === 0) ? 'pending' : 'done',
+          note: '',
+          logical_date: iso,
+          due_date: null,
+          ignored: true,
+          created_at: Date.now() - i * 86400000,
+          move_count: 0
+        });
+        // Daily task
+        tasks.push({
+          id: 't' + (idCounter++),
+          title: mockTitlesDaily[i % mockTitlesDaily.length],
+          category: 'daily',
+          goal_id: (i % 2 === 0) ? 'g2' : 'g3',
+          status: (i % 4 === 0) ? 'pending' : 'done',
+          note: '',
+          logical_date: iso,
+          due_date: null,
+          ignored: true,
+          created_at: Date.now() - i * 86400000,
+          move_count: 0
+        });
+      }
+
+      state.tasks = tasks;
+      saveState();
+    }
+
+    function loadState() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          state.tasks = parsed.tasks || [];
+          state.goals = parsed.goals || [];
+          state.settings = parsed.settings || { boundaryHour: 4 };
+        } catch (e) {
+          console.error("Storage corrupted, fallback initialized", e);
+        }
+      }
+      if (!state.tasks || state.tasks.length === 0) {
+        generateRichMockData();
+      }
+      state.ui.selectedDate = getLogicalToday();
+      const jNow = toJalali(state.ui.selectedDate);
+      state.ui.calYear = jNow.jy;
+      state.ui.calMonth = jNow.jm;
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        tasks: state.tasks,
+        goals: state.goals,
+        settings: state.settings
+      }));
+    }
+
+    /* ========================================================
+       4. DERIVED PROGRESS CALCULATIONS
+       ======================================================== */
+    function progressOf(isoDate, category) {
+      const match = state.tasks.filter(t => t.logical_date === isoDate && t.category === category);
+      if (match.length === 0) return null;
+      const done = match.filter(t => t.status === 'done').length;
+      return Math.round((done / match.length) * 100);
+    }
+
+    function overallOf(isoDates, category) {
+      const match = state.tasks.filter(t => isoDates.includes(t.logical_date) && t.category === category);
+      if (match.length === 0) return { pct: null, done: 0, total: 0 };
+      const done = match.filter(t => t.status === 'done').length;
+      return {
+        pct: Math.round((done / match.length) * 100),
+        done,
+        total: match.length
+      };
+    }
+
+    function getOverdueTasks() {
+      const today = getLogicalToday();
+      return state.tasks.filter(t => t.status === 'pending' && !t.ignored && t.logical_date < today);
+    }
+
+    /* ========================================================
+       5. VIEW SWITCHING
+       ======================================================== */
+    function switchView(viewName) {
+      state.ui.currentView = viewName;
+      ['tasks', 'calendar', 'charts', 'goals', 'settings'].forEach(v => {
+        const el = document.getElementById(`view-${v}`);
+        const btn = document.getElementById(`nav-btn-${v}`);
+        if (v === viewName) {
+          el.classList.remove('hidden');
+          btn.className = "w-full flex items-center gap-3 px-4 py-3 rounded-2xl transition duration-200 text-white bg-white/15 shadow-sm font-semibold";
+        } else {
+          el.classList.add('hidden');
+          btn.className = "w-full flex items-center gap-3 px-4 py-3 rounded-2xl transition duration-200 text-blue-200/80 hover:bg-white/10 hover:text-white";
+        }
+      });
+
+      if (viewName === 'tasks') renderTasksView();
+      if (viewName === 'calendar') renderCalendarView();
+      if (viewName === 'charts') renderChartsView();
+      if (viewName === 'goals') renderGoalsView();
+      if (viewName === 'settings') renderSettingsView();
+    }
+
+    /* ========================================================
+       6. TASKS VIEW RENDERING
+       ======================================================== */
+    function renderTasksView() {
+      const curDate = state.ui.selectedDate || getLogicalToday();
+      const today = getLogicalToday();
+      
+      // Topbar Date Display & Quick Picker
+      document.getElementById('header-full-date').innerText = curDate === today 
+        ? `امروز: ${formatFullJalaliWithWeekday(today)}`
+        : `امروز: ${formatFullJalaliWithWeekday(today)}  •  نمایش برای: ${formatFullJalaliWithWeekday(curDate)}`;
+      
+      document.getElementById('top-date-picker').value = curDate;
+      document.getElementById('sb-date-label').innerText = formatJalaliReadable(today);
+
+      // 1. Calculate Metrics
+      const daysTasks = state.tasks.filter(t => t.logical_date === curDate);
+      document.getElementById('metric-total-tasks').innerText = daysTasks.length;
+
+      const gPct = progressOf(curDate, 'growth');
+      const gDone = daysTasks.filter(t => t.category === 'growth' && t.status === 'done').length;
+      const gTotal = daysTasks.filter(t => t.category === 'growth').length;
+      document.getElementById('metric-growth-pct').innerText = gPct !== null ? `${gPct}٪` : '—';
+      document.getElementById('metric-growth-ratio').innerText = `${gDone} از ${gTotal} کار`;
+
+      const dPct = progressOf(curDate, 'daily');
+      const dDone = daysTasks.filter(t => t.category === 'daily' && t.status === 'done').length;
+      const dTotal = daysTasks.filter(t => t.category === 'daily').length;
+      document.getElementById('metric-daily-pct').innerText = dPct !== null ? `${dPct}٪` : '—';
+      document.getElementById('metric-daily-ratio').innerText = `${dDone} از ${dTotal} کار`;
+
+      const overdue = getOverdueTasks();
+      document.getElementById('metric-overdue-count').innerText = overdue.length;
+
+      // Sidebar Summary
+      const totalDone = daysTasks.filter(t => t.status === 'done').length;
+      document.getElementById('sb-summary-txt').innerText = daysTasks.length === 0
+        ? 'کاری برای این تاریخ ثبت نشده است.'
+        : `تاکنون ${totalDone} کار از ${daysTasks.length} کار تکمیل شده است.`;
+
+      // 2. Overdue Banner handling
+      const overdueBanner = document.getElementById('overdue-banner');
+      if (overdue.length > 0 && curDate === today) {
+        overdueBanner.classList.remove('hidden');
+        document.getElementById('overdue-count-badge').innerText = overdue.length;
+        renderOverdueList(overdue);
+      } else {
+        overdueBanner.classList.add('hidden');
+      }
+
+      // 3. Render Tasks List
+      const container = document.getElementById('tasks-container');
+      container.innerHTML = '';
+
+      let filtered = state.tasks.filter(t => t.logical_date === curDate);
+      
+      if (state.ui.taskFilter !== 'all') {
+        filtered = filtered.filter(t => t.category === state.ui.taskFilter);
+      }
+      
+      if (state.ui.searchQuery.trim() !== '') {
+        const q = state.ui.searchQuery.trim().toLowerCase();
+        filtered = filtered.filter(t => t.title.toLowerCase().includes(q) || (t.note && t.note.toLowerCase().includes(q)));
+      }
+
+      document.getElementById('task-count-pill').innerText = `${filtered.length} کار`;
+      document.getElementById('task-list-title').innerText = curDate === today ? 'کارهای امروز من' : `کارهای ${formatFullJalaliWithWeekday(curDate)}`;
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-12 text-subtext bg-softblue/50 rounded-2xl border border-dashed border-line">
+            <svg class="w-10 h-10 mx-auto text-subtext/50 mb-2" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v6m3-3H9m12 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg>
+            <p class="text-xs font-medium">هیچ فعالیتی برای این تاریخ یافت نشد.</p>
+            <button onclick="openNewTaskModal()" class="mt-3 text-xs text-brand-800 font-bold hover:underline cursor-pointer">ثبت اولین کار برای این روز</button>
+          </div>
+        `;
+        return;
+      }
+
+      filtered.forEach(task => {
+        const isDone = task.status === 'done';
+        const isGrowth = task.category === 'growth';
+        const goal = task.goal_id ? state.goals.find(g => g.id === task.goal_id) : null;
+        
+        let dueBadge = '';
+        if (task.due_date) {
+          const isLate = task.due_date < today && !isDone;
+          dueBadge = `
+            <span class="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-lg font-medium ${isLate ? 'bg-rose-100 text-alert' : 'bg-softblue text-subtext'}">
+              ${Icons.calendar}
+              <span>مهلت: ${formatJalaliReadable(task.due_date)}</span>
+            </span>
+          `;
+        }
+
+        const goalBadge = goal ? `
+          <span class="inline-flex items-center gap-1 text-[11px] bg-brand-50 text-brand-800 px-2.5 py-0.5 rounded-lg font-semibold border border-brand-100">
+            ${Icons.goal}
+            <span>${goal.title}</span>
+          </span>
+        ` : '';
+
+        const moveBadge = task.move_count > 0 ? `
+          <span class="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded-md font-medium" title="تعداد دفعات انتقال به روز بعد">
+            انتقال: ${task.move_count}×
+          </span>
+        ` : '';
+
+        const card = document.createElement('div');
+        card.className = `group bg-surface hover:bg-softblue/30 border border-line rounded-2xl p-3.5 transition duration-150 flex flex-col gap-2 ${isDone ? 'opacity-70 bg-softblue/20' : ''}`;
+        
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-start gap-3 flex-1 min-w-0">
+              
+              <!-- Checkbox -->
+              <button onclick="toggleTaskStatus('${task.id}')" class="w-6 h-6 rounded-lg border-2 mt-0.5 flex items-center justify-center transition shrink-0 cursor-pointer ${isDone ? 'bg-brand-800 border-brand-800 text-white shadow-xs' : 'border-subtext/40 hover:border-brand-800 bg-white'}">
+                ${isDone ? Icons.check : ''}
+              </button>
+
+              <!-- Task Title & Badges -->
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-xs font-semibold ${isDone ? 'line-through text-subtext' : 'text-bodytext'}">${task.title}</span>
+                  
+                  <!-- Category Badge -->
+                  <span class="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-md font-bold ${isGrowth ? 'bg-brand-100 text-brand-800' : 'bg-sky-100 text-daily'}">
+                    ${isGrowth ? Icons.growth : Icons.daily}
+                    <span>${isGrowth ? 'کاری و رشد' : 'روزانه'}</span>
+                  </span>
+
+                  ${goalBadge}
+                  ${dueBadge}
+                  ${moveBadge}
+                </div>
+
+                ${task.note ? `<p class="text-[11px] text-subtext mt-1 leading-relaxed">${task.note}</p>` : ''}
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex items-center gap-1 opacity-80 group-hover:opacity-100 transition shrink-0">
+              <button onclick="moveTaskToDate('${task.id}', getTomorrowIso('${task.logical_date}'))" title="انتقال به فردا" class="p-1.5 text-subtext hover:text-brand-800 hover:bg-softblue rounded-lg transition cursor-pointer">
+                ${Icons.move}
+              </button>
+              <button onclick="openEditTaskModal('${task.id}')" title="ویرایش" class="p-1.5 text-subtext hover:text-brand-800 hover:bg-softblue rounded-lg transition cursor-pointer">
+                ${Icons.edit}
+              </button>
+              <button onclick="deleteTask('${task.id}')" title="حذف" class="p-1.5 text-subtext hover:text-alert hover:bg-rose-50 rounded-lg transition cursor-pointer">
+                ${Icons.trash}
+              </button>
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function renderOverdueList(overdueTasks) {
+      const container = document.getElementById('overdue-list-container');
+      container.innerHTML = '';
+      overdueTasks.forEach(t => {
+        const item = document.createElement('div');
+        item.className = "flex items-center justify-between text-xs bg-white/80 p-2.5 rounded-xl border border-rose-200/80";
+        item.innerHTML = `
+          <div class="flex items-center gap-2 truncate">
+            <span class="font-semibold text-rose-950 truncate">${t.title}</span>
+            <span class="text-[10px] text-rose-700 bg-rose-100 px-1.5 py-0.5 rounded">تاریخ ثبت: ${formatJalaliReadable(t.logical_date)}</span>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button onclick="moveTaskToDate('${t.id}', getLogicalToday())" class="text-[11px] bg-rose-600 text-white px-2.5 py-1 rounded-lg font-medium hover:bg-rose-700 transition cursor-pointer">انتقال به امروز</button>
+            <button onclick="ignoreTask('${t.id}')" class="text-[11px] text-rose-800 hover:underline cursor-pointer">نادیده‌گرفتن</button>
+            <button onclick="deleteTask('${t.id}')" class="text-rose-400 hover:text-rose-700 p-1 cursor-pointer">${Icons.trash}</button>
+          </div>
+        `;
+        container.appendChild(item);
+      });
+    }
+
+    /* ========================================================
+       7. TASK ACTIONS
+       ======================================================== */
+    function toggleTaskStatus(taskId) {
+      const task = state.tasks.find(t => t.id === taskId);
+      if (!task) return;
+      task.status = task.status === 'done' ? 'pending' : 'done';
+      saveState();
+      renderTasksView();
+    }
+
+    function moveTaskToDate(taskId, newDateIso) {
+      const task = state.tasks.find(t => t.id === taskId);
+      if (!task) return;
+      task.logical_date = newDateIso;
+      task.move_count = (task.move_count || 0) + 1;
+      saveState();
+      renderTasksView();
+    }
+
+    function moveAllOverdueToToday() {
+      const today = getLogicalToday();
+      const overdue = getOverdueTasks();
+      overdue.forEach(t => {
+        t.logical_date = today;
+        t.move_count = (t.move_count || 0) + 1;
+      });
+      saveState();
+      renderTasksView();
+    }
+
+    function ignoreTask(taskId) {
+      const task = state.tasks.find(t => t.id === taskId);
+      if (task) {
+        task.ignored = true;
+        saveState();
+        renderTasksView();
+      }
+    }
+
+    function ignoreAllOverdue() {
+      const overdue = getOverdueTasks();
+      overdue.forEach(t => t.ignored = true);
+      saveState();
+      renderTasksView();
+    }
+
+    function deleteTask(taskId) {
+      if (!confirm('آیا از حذف این فعالیت اطمینان دارید؟')) return;
+      state.tasks = state.tasks.filter(t => t.id !== taskId);
+      saveState();
+      renderTasksView();
+    }
+
+    function getTomorrowIso(isoDate) {
+      const [y, m, d] = isoDate.split('-').map(Number);
+      const dateObj = new Date(y, m - 1, d);
+      dateObj.setDate(dateObj.getDate() + 1);
+      const ry = dateObj.getFullYear();
+      const rm = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const rd = String(dateObj.getDate()).padStart(2, '0');
+      return `${ry}-${rm}-${rd}`;
+    }
+
+    function setTaskCategoryFilter(cat) {
+      state.ui.taskFilter = cat;
+      ['all', 'growth', 'daily'].forEach(c => {
+        const btn = document.getElementById(`filter-${c}`);
+        if (c === cat) {
+          btn.className = "px-3 py-1.5 rounded-xl transition text-white bg-brand-800 font-semibold shadow-xs";
+        } else {
+          btn.className = "px-3 py-1.5 rounded-xl transition text-subtext hover:text-bodytext";
+        }
+      });
+      renderTasksView();
+    }
+
+    function handleSearch(q) {
+      state.ui.searchQuery = q;
+      renderTasksView();
+    }
+
+    function changeSelectedDate(dateIso) {
+      if (!dateIso) return;
+      state.ui.selectedDate = dateIso;
+      renderTasksView();
+    }
+
+    /* ========================================================
+       8. MODAL CONTROL
+       ======================================================== */
+    function openNewTaskModal() {
+      document.getElementById('task-edit-id').value = '';
+      document.getElementById('modal-task-title').innerText = 'تعریف فعالیت جدید';
+      document.getElementById('task-input-title').value = '';
+      document.getElementById('task-input-category').value = 'growth';
+      document.getElementById('task-input-date').value = state.ui.selectedDate || getLogicalToday();
+      document.getElementById('task-input-due').value = '';
+      document.getElementById('task-input-note').value = '';
+
+      populateGoalDropdown();
+      const modal = document.getElementById('modal-task');
+      modal.style.display = 'flex';
+      setTimeout(() => document.getElementById('task-input-title').focus(), 50);
+    }
+
+    function openEditTaskModal(taskId) {
+      const task = state.tasks.find(t => t.id === taskId);
+      if (!task) return;
+      document.getElementById('task-edit-id').value = task.id;
+      document.getElementById('modal-task-title').innerText = 'ویرایش فعالیت';
+      document.getElementById('task-input-title').value = task.title;
+      document.getElementById('task-input-category').value = task.category;
+      document.getElementById('task-input-date').value = task.logical_date;
+      document.getElementById('task-input-due').value = task.due_date || '';
+      document.getElementById('task-input-note').value = task.note || '';
+
+      populateGoalDropdown(task.goal_id);
+      const modal = document.getElementById('modal-task');
+      modal.style.display = 'flex';
+    }
+
+    function populateGoalDropdown(selectedGoalId = null) {
+      const sel = document.getElementById('task-input-goal');
+      sel.innerHTML = '<option value="">بدون هدف (مستقل)</option>';
+      const activeGoals = state.goals.filter(g => g.status === 'active');
+      activeGoals.forEach(g => {
+        const opt = document.createElement('option');
+        opt.value = g.id;
+        opt.innerText = `${g.type === 'long_term' ? 'بلندمدت' : 'کوتاه‌مدت'}: ${g.title}`;
+        if (selectedGoalId === g.id) opt.selected = true;
+        sel.appendChild(opt);
+      });
+    }
+
+    function closeTaskModal() {
+      document.getElementById('modal-task').style.display = 'none';
+    }
+
+    function saveTaskModal() {
+      const id = document.getElementById('task-edit-id').value;
+      const title = document.getElementById('task-input-title').value.trim();
+      const category = document.getElementById('task-input-category').value;
+      const goal_id = document.getElementById('task-input-goal').value || null;
+      const logical_date = document.getElementById('task-input-date').value;
+      const due_date = document.getElementById('task-input-due').value || null;
+      const note = document.getElementById('task-input-note').value.trim();
+
+      if (!title) {
+        alert('لطفاً عنوان فعالیت را وارد کنید.');
+        return;
+      }
+      if (!logical_date) {
+        alert('لطفاً تاریخ انجام کار را مشخص کنید.');
+        return;
+      }
+
+      if (id) {
+        const task = state.tasks.find(t => t.id === id);
+        if (task) {
+          task.title = title;
+          task.category = category;
+          task.goal_id = goal_id;
+          task.logical_date = logical_date;
+          task.due_date = due_date;
+          task.note = note;
+        }
+      } else {
+        const newTask = {
+          id: 't_' + Date.now(),
+          title,
+          category,
+          goal_id,
+          status: 'pending',
+          note,
+          logical_date,
+          due_date,
+          ignored: false,
+          created_at: Date.now(),
+          move_count: 0
+        };
+        state.tasks.push(newTask);
+      }
+
+      saveState();
+      closeTaskModal();
+      renderTasksView();
+    }
+
+    // Close modals on backdrop click or ESC
+    document.getElementById('modal-task').addEventListener('click', closeTaskModal);
+    document.getElementById('modal-goal').addEventListener('click', closeGoalModal);
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeTaskModal();
+        closeGoalModal();
+      }
+    });
+
+    /* ========================================================
+       9. CALENDAR VIEW RENDERING
+       ======================================================== */
+    function renderCalendarView() {
+      const jy = state.ui.calYear;
+      const jm = state.ui.calMonth;
+      document.getElementById('cal-month-title').innerText = `${JALALI_MONTH_NAMES[jm]} ${jy}`;
+
+      const grid = document.getElementById('cal-grid');
+      grid.innerHTML = '';
+
+      const firstDayIso = jToDate(jy, jm, 1);
+      const [fy, fm, fd] = firstDayIso.split('-').map(Number);
+      const firstDateObj = new Date(fy, fm - 1, fd);
+      const startDayOfWeek = (firstDateObj.getDay() + 1) % 7; // Saturday = 0
+      const daysCount = jalaliMonthLength(jy, jm);
+      const todayIso = getLogicalToday();
+
+      // Empty padding cells
+      for (let i = 0; i < startDayOfWeek; i++) {
+        const emptyCell = document.createElement('div');
+        emptyCell.className = "h-24 bg-softblue/30 rounded-2xl border border-transparent";
+        grid.appendChild(emptyCell);
+      }
+
+      // Day Cells
+      for (let d = 1; d <= daysCount; d++) {
+        const dayIso = jToDate(jy, jm, d);
+        const dayTasks = state.tasks.filter(t => t.logical_date === dayIso);
+        const isToday = dayIso === todayIso;
+        const isSelected = dayIso === state.ui.selectedDate;
+
+        const growthTasks = dayTasks.filter(t => t.category === 'growth');
+        const dailyTasks = dayTasks.filter(t => t.category === 'daily');
+
+        const gDone = growthTasks.filter(t => t.status === 'done').length;
+        const dDone = dailyTasks.filter(t => t.status === 'done').length;
+
+        const cell = document.createElement('div');
+        cell.className = `h-24 p-2.5 rounded-2xl border transition cursor-pointer flex flex-col justify-between ${
+          isSelected 
+            ? 'bg-brand-50 border-brand-500 shadow-sm ring-2 ring-brand-500/20' 
+            : isToday 
+              ? 'bg-surface border-brand-800 shadow-xs ring-1 ring-brand-800/40' 
+              : 'bg-surface hover:bg-softblue/50 border-line'
+        }`;
+
+        cell.onclick = () => {
+          state.ui.selectedDate = dayIso;
+          switchView('tasks');
+        };
+
+        cell.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold ${isToday ? 'w-6 h-6 rounded-full bg-brand-800 text-white flex items-center justify-center' : 'text-bodytext'}">${d}</span>
+            ${dayTasks.length > 0 ? `<span class="text-[10px] text-subtext font-medium">${dayTasks.length} کار</span>` : ''}
+          </div>
+
+          <div class="space-y-1">
+            ${growthTasks.length > 0 ? `
+              <div class="text-[10px] flex items-center justify-between bg-brand-100 text-brand-800 px-1.5 py-0.5 rounded-md font-semibold">
+                <span>کاری</span>
+                <span>${gDone}/${growthTasks.length}</span>
+              </div>
+            ` : ''}
+            ${dailyTasks.length > 0 ? `
+              <div class="text-[10px] flex items-center justify-between bg-sky-100 text-daily px-1.5 py-0.5 rounded-md font-semibold">
+                <span>روزانه</span>
+                <span>${dDone}/${dailyTasks.length}</span>
+              </div>
+            ` : ''}
+          </div>
+        `;
+        grid.appendChild(cell);
+      }
+    }
+
+    function calPrevMonth() {
+      if (state.ui.calMonth === 1) {
+        state.ui.calMonth = 12;
+        state.ui.calYear -= 1;
+      } else {
+        state.ui.calMonth -= 1;
+      }
+      renderCalendarView();
+    }
+
+    function calNextMonth() {
+      if (state.ui.calMonth === 12) {
+        state.ui.calMonth = 1;
+        state.ui.calYear += 1;
+      } else {
+        state.ui.calMonth += 1;
+      }
+      renderCalendarView();
+    }
+
+    function calGoToday() {
+      const jNow = toJalali(getLogicalToday());
+      state.ui.calYear = jNow.jy;
+      state.ui.calMonth = jNow.jm;
+      state.ui.selectedDate = getLogicalToday();
+      renderCalendarView();
+    }
+
+    /* ========================================================
+       10. CHARTS & REPORTS VIEW
+       ======================================================== */
+    let barChartInstance = null;
+    let donutGrowthInstance = null;
+    let donutDailyInstance = null;
+
+    function setChartPeriod(period) {
+      state.ui.chartPeriod = period;
+      document.getElementById('chart-tab-weekly').className = period === 'weekly' 
+        ? "px-4 py-2 rounded-xl transition text-white bg-brand-800 font-semibold shadow-xs" 
+        : "px-4 py-2 rounded-xl transition text-subtext hover:text-bodytext";
+      document.getElementById('chart-tab-monthly').className = period === 'monthly' 
+        ? "px-4 py-2 rounded-xl transition text-white bg-brand-800 font-semibold shadow-xs" 
+        : "px-4 py-2 rounded-xl transition text-subtext hover:text-bodytext";
+      renderChartsView();
+    }
+
+    function renderChartsView() {
+      const isWeekly = state.ui.chartPeriod === 'weekly';
+      const numDays = isWeekly ? 7 : 30;
+      document.getElementById('chart-main-title').innerText = isWeekly ? 'پیشرفت روزانه در ۷ روز گذشته' : 'پیشرفت روزانه در ۳۰ روز اخیر';
+
+      const dates = [];
+      const labels = [];
+      const growthPercentages = [];
+      const dailyPercentages = [];
+
+      for (let i = numDays - 1; i >= 0; i--) {
+        const iso = getRelativeIso(-i);
+        dates.push(iso);
+
+        const j = toJalali(iso);
+        labels.push(`${j.jd} ${JALALI_MONTH_NAMES[j.jm]}`);
+
+        const gPct = progressOf(iso, 'growth');
+        const dPct = progressOf(iso, 'daily');
+        growthPercentages.push(gPct !== null ? gPct : 0);
+        dailyPercentages.push(dPct !== null ? dPct : 0);
+      }
+
+      // Render Bar Chart
+      const barCtx = document.getElementById('mainBarChart').getContext('2d');
+      if (barChartInstance) barChartInstance.destroy();
+
+      barChartInstance = new Chart(barCtx, {
+        type: 'bar',
+        data: {
+          labels: labels,
+          datasets: [
+            {
+              label: 'کارهای رشد و کاری (٪)',
+              data: growthPercentages,
+              backgroundColor: '#0c2b5e',
+              borderRadius: 6,
+              barPercentage: 0.6,
+              categoryPercentage: 0.8
+            },
+            {
+              label: 'کارهای روزمره (٪)',
+              data: dailyPercentages,
+              backgroundColor: '#0284c7',
+              borderRadius: 6,
+              barPercentage: 0.6,
+              categoryPercentage: 0.8
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              rtl: true,
+              callbacks: {
+                label: (ctx) => `${ctx.dataset.label}: ${ctx.raw}٪`
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: 100,
+              ticks: { stepSize: 25, callback: (v) => `${v}٪`, font: { family: 'Vazirmatn', size: 10 }, color: '#7c8ea6' },
+              grid: { color: '#eef4fb' }
+            },
+            x: {
+              ticks: { font: { family: 'Vazirmatn', size: 10 }, color: '#7c8ea6' },
+              grid: { display: false }
+            }
+          }
+        }
+      });
+
+      // Calculate Aggregate Donut Data
+      const gAgg = overallOf(dates, 'growth');
+      const dAgg = overallOf(dates, 'daily');
+
+      // Update Donut Labels
+      document.getElementById('donut-growth-center-text').innerText = gAgg.pct !== null ? `${gAgg.pct}٪` : '—';
+      document.getElementById('donut-growth-ratio').innerText = `${gAgg.done} از ${gAgg.total} کار انجام‌شده`;
+
+      document.getElementById('donut-daily-center-text').innerText = dAgg.pct !== null ? `${dAgg.pct}٪` : '—';
+      document.getElementById('donut-daily-ratio').innerText = `${dAgg.done} از ${dAgg.total} کار انجام‌شده`;
+
+      // Render Donut Growth
+      const gCtx = document.getElementById('donutGrowthChart').getContext('2d');
+      if (donutGrowthInstance) donutGrowthInstance.destroy();
+      donutGrowthInstance = new Chart(gCtx, {
+        type: 'doughnut',
+        data: {
+          datasets: [{
+            data: gAgg.pct !== null ? [gAgg.pct, 100 - gAgg.pct] : [0, 100],
+            backgroundColor: gAgg.pct !== null ? ['#0c2b5e', '#e2ecf8'] : ['#e2ecf8', '#e2ecf8'],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          cutout: '75%',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { tooltip: { enabled: false } }
+        }
+      });
+
+      // Render Donut Daily
+      const dCtx = document.getElementById('donutDailyChart').getContext('2d');
+      if (donutDailyInstance) donutDailyInstance.destroy();
+      donutDailyInstance = new Chart(dCtx, {
+        type: 'doughnut',
+        data: {
+          datasets: [{
+            data: dAgg.pct !== null ? [dAgg.pct, 100 - dAgg.pct] : [0, 100],
+            backgroundColor: dAgg.pct !== null ? ['#0284c7', '#e2ecf8'] : ['#e2ecf8', '#e2ecf8'],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          cutout: '75%',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { tooltip: { enabled: false } }
+        }
+      });
+    }
+
+    /* ========================================================
+       11. GOALS VIEW & MODAL
+       ======================================================== */
+    function renderGoalsView() {
+      const container = document.getElementById('goals-list-container');
+      container.innerHTML = '';
+
+      const activeGoals = state.goals.filter(g => g.status === 'active');
+      if (activeGoals.length === 0) {
+        container.innerHTML = `
+          <div class="col-span-full text-center py-10 text-subtext bg-softblue/50 rounded-2xl border border-dashed border-line">
+            <p class="text-xs font-medium">هیچ هدف فعالی ثبت نشده است.</p>
+          </div>
+        `;
+        return;
+      }
+
+      activeGoals.forEach(goal => {
+        const linkedTasks = state.tasks.filter(t => t.goal_id === goal.id);
+        const doneTasks = linkedTasks.filter(t => t.status === 'done').length;
+        const pct = linkedTasks.length > 0 ? Math.round((doneTasks / linkedTasks.length) * 100) : 0;
+
+        const card = document.createElement('div');
+        card.className = "bg-surface border border-line rounded-2xl p-4 shadow-sm space-y-3";
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-8 h-8 rounded-xl bg-brand-100 text-brand-800 flex items-center justify-center font-bold">
+                ${Icons.goal}
+              </span>
+              <div>
+                <h4 class="font-bold text-xs text-bodytext">${goal.title}</h4>
+                <span class="text-[10px] text-subtext">${goal.type === 'long_term' ? 'هدف بلندمدت' : 'هدف کوتاه‌مدت'}</span>
+              </div>
+            </div>
+            <button onclick="archiveGoal('${goal.id}')" title="آرشیو هدف" class="text-subtext hover:text-alert p-1.5 rounded-lg hover:bg-softblue transition cursor-pointer">
+              ${Icons.archive}
+            </button>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between text-xs text-subtext mb-1">
+              <span>پیشرفت کارهای متصل</span>
+              <span class="font-bold text-brand-800">${pct}٪ (${doneTasks}/${linkedTasks.length})</span>
+            </div>
+            <div class="w-full h-2 bg-softblue rounded-full overflow-hidden border border-line">
+              <div class="h-full bg-brand-800 rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function openNewGoalModal() {
+      document.getElementById('goal-input-title').value = '';
+      document.getElementById('goal-input-type').value = 'long_term';
+      const m = document.getElementById('modal-goal');
+      m.style.display = 'flex';
+      setTimeout(() => document.getElementById('goal-input-title').focus(), 50);
+    }
+
+    function closeGoalModal() {
+      document.getElementById('modal-goal').style.display = 'none';
+    }
+
+    function saveGoalModal() {
+      const title = document.getElementById('goal-input-title').value.trim();
+      const type = document.getElementById('goal-input-type').value;
+      if (!title) {
+        alert('لطفاً عنوان هدف را وارد کنید.');
+        return;
+      }
+      state.goals.push({
+        id: 'g_' + Date.now(),
+        title,
+        type,
+        status: 'active',
+        created_at: Date.now()
+      });
+      saveState();
+      closeGoalModal();
+      renderGoalsView();
+    }
+
+    function archiveGoal(goalId) {
+      if (!confirm('با آرشیو این هدف، کارهای متصل به آن باقی می‌مانند اما هدف دیگر در لیست فعال نمایش داده نمی‌شود. ادامه می‌دهید؟')) return;
+      const g = state.goals.find(g => g.id === goalId);
+      if (g) {
+        g.status = 'archived';
+        saveState();
+        renderGoalsView();
+      }
+    }
+
+    /* ========================================================
+       12. SETTINGS VIEW ACTIONS
+       ======================================================== */
+    function renderSettingsView() {
+      document.getElementById('setting-boundary-hour').value = state.settings.boundaryHour || 4;
+    }
+
+    function updateBoundaryHour(val) {
+      state.settings.boundaryHour = parseInt(val, 10);
+      saveState();
+      state.ui.selectedDate = getLogicalToday();
+      renderTasksView();
+      alert('تنظیم ساعت مرز روز با موفقیت ذخیره شد.');
+    }
+
+    function resetToSampleData() {
+      if (!confirm('آیا مایلید داده‌های نمونه پیش‌فرض بارگذاری شوند؟')) return;
+      generateRichMockData();
+      loadState();
+      renderTasksView();
+      alert('داده‌های آزمایشی غنی بارگذاری شدند.');
+    }
+
+    function clearAllData() {
+      if (!confirm('تمامی داده‌ها پاک خواهند شد. آیا مطمئن هستید؟')) return;
+      localStorage.removeItem(STORAGE_KEY);
+      state.tasks = [];
+      state.goals = [];
+      saveState();
+      renderTasksView();
+      alert('دیتابیس ریست شد.');
+    }
+
+    /* ========================================================
+       13. APP BOOTSTRAP
+       ======================================================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      switchView('tasks');
+    });
+  </script>
+</body>
+</html>

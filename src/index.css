@@ -1,0 +1,67 @@
+@import "tailwindcss";
+
+/* Design tokens ported from the original prototype (prototype/index.html) */
+@theme {
+  --font-sans: "Vazirmatn", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --color-brand-50: #f0f5fc;
+  --color-brand-100: #e1ecf8;
+  --color-brand-200: #c5dcf2;
+  --color-brand-500: #1859a4;
+  --color-brand-700: #0e386e;
+  --color-brand-800: #0c2b5e;
+  --color-brand-900: #081d42;
+  --color-brand-950: #040e21;
+
+  --color-canvas: #f3f6fc;
+  --color-surface: #ffffff;
+  --color-softblue: #eef4fb;
+  --color-line: #e2ecf8;
+  --color-subtext: #7c8ea6;
+  --color-bodytext: #0f1e38;
+  --color-growth: #0c2b5e;
+  --color-daily: #0284c7;
+  --color-alert: #e11d48;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+  }
+
+  body {
+    min-height: 100vh;
+    background-color: #e4ebf5;
+    color: var(--color-bodytext);
+  }
+
+  input,
+  select,
+  textarea,
+  button {
+    font-family: inherit;
+  }
+
+  button {
+    cursor: pointer;
+  }
+}
+
+/* Custom scrollbar (matches prototype look) */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: #c5dcf2;
+  border-radius: 10px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #9abedc;
+}
