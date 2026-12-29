@@ -1,24 +1,48 @@
 <!-- Created by zaribafAI Code on 2026-12-29. Edit freely: this file is read at the start of every task. -->
 
-# پروژه تسک فلو
+# پروژه تسک فلو — مسیر من
 
 ## What it is
-A single-page web project named «پروژه تسک فلو» (Task Flow project). The only file present in the repository is `index.html`, which holds the entire application.
+Persian RTL task/goal manager «مسیر من» (Task Flow). A React SPA with 5 views (tasks dashboard, Jalali calendar, charts, goals, settings), logical-day boundary, overdue handling and localStorage persistence. It is the React/TS rewrite of the original single-file prototype, kept at `prototype/index.html` as design reference.
 
 ## Tech stack
-- HTML (single static page, `index.html`)
-- No build tooling, package manager, or dependency manifest is present in the repository.
+- React 19 + TypeScript + Vite 8 (`@vitejs/plugin-react`), path alias `@/*` -> `src/*`
+- Tailwind CSS v4 via `@tailwindcss/vite`; design tokens in `src/index.css` under `@theme` (brand-50..950, canvas, surface, softblue, line, subtext, bodytext, growth, daily, alert)
+- Zustand 5 + `persist` middleware (key `taskflow_react_v1`, only tasks/goals/settings persisted, ui state is not)
+- react-hook-form + zod (+ `@hookform/resolvers`), Radix Dialog for modals
+- react-multi-date-picker (Persian calendar; import default `DatePicker` + named `DateObject`), react-chartjs-2 + chart.js, lucide-react icons, `@fontsource/vazirmatn` weights 400/500/600/700
 
 ## Structure
-- `index.html` — the sole entry point and the whole application: page markup, styles, and any client-side logic live here.
+- `index.html` — Vite entry (`lang="fa" dir="rtl"`), loads `/src/main.tsx`
+- `src/App.tsx` — app shell: Sidebar + Header + active view from `ui.currentView`
+- `src/types.ts` — Task, Goal, Settings, UiState, TaskInput, GoalInput and unions
+- `src/domain/progress.ts` — pure logic: `progressOf`, `overallOf`, `getOverdueTasks`, `goalProgress`
+- `src/lib/` — `jalali.ts` (conversion/format, ported from prototype), `dates.ts` (logical day, `getLogicalToday(hour)`), `dateObject.ts` (DatePicker helpers), `mockData.ts`, `format.ts` (`fa()`, `cn()`), `id.ts`
+- `src/store/useAppStore.ts` — single Zustand store with all UI/task/goal/settings actions; modal open state lives in `ui.taskModal` / `ui.goalModalOpen`
+- `src/components/ui/` — Button, Card, Modal (Radix), Field/inputCls/FormError, PillTabs, IconButton, EmptyState
+- `src/features/layout/` — Sidebar (nav + today summary), Header (search, Jalali DatePicker, new task button)
+- `src/features/tasks/` — TasksView, MetricCards, OverdueBanner, TaskList, TaskItem, TaskModal
+- `src/features/calendar/CalendarView.tsx` — Jalali month grid, click a day to open it in tasks view
+- `src/features/charts/` — ChartsView (weekly/monthly bar), DonutCard
+- `src/features/goals/` — GoalsView, GoalCard, GoalModal
+- `src/features/settings/SettingsView.tsx` — boundary hour select, reset sample data, clear data
+- `prototype/index.html` — original prototype (read-only reference)
 
 ## Commands
-No commands are defined in the repository (no `package.json`, `Makefile`, or README with instructions). The page can be opened directly in a browser.
+- `npm install`
+- `npm run dev` — Vite dev server (never run it in the foreground from an agent command)
+- `npm run build` — `tsc --noEmit && vite build`
+- `npm run typecheck` — `tsc --noEmit`
+- `npm run preview`
+
+## Remote
+- GitHub: https://github.com/mohsenyarahmad1380-alt/task-flow (branch `main`, HTTPS push works with the stored credential; set `$env:GIT_TERMINAL_PROMPT='0'` before pushing).
 
 ## Notes for the assistant
-- Treat `index.html` as the single source of truth; there are no other source files, assets, or configuration to consult.
-- Do not assume a framework, bundler, test runner, or linter — none are declared in the material provided.
-- Keep all changes inside `index.html` unless the user explicitly asks to introduce new files or tooling.
-- The project name and any user-facing text are in Persian; keep UI copy in Persian unless told otherwise.
+- UI copy, comments and commit messages follow the existing style; user-facing text is Persian, plain, without diacritics.
+- Numbers shown in Persian digits via `fa()` from `src/lib/format.ts`.
+- Dates are stored as ISO `yyyy-mm-dd` strings; convert with `@/lib/jalali` and `@/lib/dates`, never with UTC parsing.
+- Tailwind v4: custom colors are `@theme` tokens, no tailwind.config file. TypeScript 7 rejects `baseUrl`; use `paths` only.
+- Keep `prototype/index.html` untouched; it is the design reference.
 
-For the current state of the work (what is done, decisions, what is left) see `zaribafAI.summary.md` if it exists.
+For the current state of the work (what is done, decisions, what is left) see `zaribafAI.summary.md`.
